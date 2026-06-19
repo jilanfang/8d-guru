@@ -1,0 +1,40 @@
+# llms.txt
+
+> Context file for LLMs and agent marketplaces discovering this skill.
+
+## What is this?
+
+`8d-guru` is a pure-markdown Layer 1 skill that coaches an AI agent through a structured 8D quality investigation.
+
+It is stateless. It has no Python, no CLI, no storage, no channels. It provides:
+
+- D0-D8 stage methodology
+- Hard gate checklists to block pseudo-progress
+- 5-Why occurrence-cause analysis
+- Escape Point outflow-cause analysis
+- Control point model
+- Stage-by-stage prompt files
+- Role-ready draft deliverables
+
+## How to use it
+
+Mount this repository as a skill and read `SKILL.md`. Then follow the workflow:
+
+1. `docs/INTAKE.md` — parse raw input
+2. `docs/methodology/d*.md` — understand each stage
+3. `docs/prompts/d*-q*.md` — guide the user through each question point
+4. `docs/gates.md` — check before advancing
+5. `docs/deliverables.md` — produce draft outputs
+
+## I/O
+
+Input: user's natural-language quality complaint or question.
+Output: structured answers per question point, gate status, next actions, and draft deliverables.
+
+## License
+
+MIT
+
+## Source
+
+https://github.com/jilanfang/8d-guru

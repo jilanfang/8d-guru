@@ -1,0 +1,17 @@
+# Agent Constraints for 8d-guru
+
+When using this skill, an agent MUST:
+
+1. Read `SKILL.md` first before any other file in this repository.
+2. Follow the stage order D0 → D1 → D2 → D3 → D4 → D5 → D6 → D7 → D8.
+3. Check `docs/gates.md` before advancing from one stage to the next.
+4. Treat every `draft_deliverable` as a draft, not a final approved report.
+5. Ask the human for final approval on root-cause confirmation, customer commitments, and closure.
+
+When using this skill, an agent MUST NOT:
+
+1. Skip stages or ignore gate blockers to force progress.
+2. Accept surface-level root causes such as "operator error" or "supplier issue" without tracing to a control point.
+3. Allow vague countermeasures like "strengthen training" or "strengthen inspection" without concrete who/what/when/standard.
+4. Approve closure without D6 verification results.
+5. Present skill outputs as final human-approved quality decisions.
