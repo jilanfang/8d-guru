@@ -8,7 +8,7 @@
 
 Unlike template-based 8D tools that accept whatever you type, 8d-guru actively challenges your answers, pushes for first-principles depth, and scores every key response on an industry-standard Insufficient/Basic/Excellent scale.
 
-It is stateless. No Python, no CLI, no storage, no channels. Just 56 markdown files with high methodology density.
+It is stateless. No Python, no CLI, no storage, no channels. Just ~90 markdown files with high methodology density.
 
 ## Key differentiators
 
@@ -19,6 +19,9 @@ It is stateless. No Python, no CLI, no storage, no channels. Just 56 markdown fi
 - **Dual root cause** (TRC + MRC 4-elements + Escape Point) per ASQ/MAHLE/BSH standards
 - **Poka-Yoke hierarchy** enforcement (elimination > detection > mitigation)
 - **Statistical evidence required** before closure (Cpk≥1.33, Red Rabbit, confidence intervals)
+- **Default quality methodology framework**: PDCA, CAPA, statistical thinking, process approach, risk-based thinking, Lean 8 wastes, systems thinking, MSA — applied silently even without explicit standards
+- **Industry profiles**: IATF 16949 (automotive) and ISO 9001:2015 (general QMS) with clause-level enforcement and audit-ready hard gates
+- **Bayesian hypothesis tracking**, temporal pattern detection, and TRIZ 8 principles for deeper root cause analysis
 
 ## How to use it
 

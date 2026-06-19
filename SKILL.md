@@ -1,6 +1,6 @@
 ---
 name: 8d-guru
-version: 0.2.0
+version: 0.2.1
 description: >
   Coach any AI agent through a structured 8D quality investigation with
   multi-phase exploration, first-principles root cause analysis,
@@ -29,6 +29,7 @@ triggers:
   - 防错
 profiles:
   - iatf16949
+  - iso9001
 metadata:
   openclaw:
     homepage: https://github.com/jilanfang/8d-guru
@@ -36,7 +37,7 @@ metadata:
   license: MIT
 ---
 
-# 8d-guru — 8D 质量调查教练 v0.2.0
+# 8d-guru — 8D 质量调查教练 v0.2.1
 
 ## 一句话
 
@@ -150,8 +151,12 @@ metadata:
 
 ### 启动
 
-1. 读取 `constraints.txt` 和 `docs/AGENTS.md`
-2. **检测行业上下文**：如果用户提到 IATF、16949、PPAP、OEM、特殊特性、Tier 1/2 等汽车行业关键词 → 加载 `profiles/iatf16949/` 叠加层。先读 `profiles/iatf16949/SKILL.md`，再读 `profiles/iatf16949/overlay.md`。
+1. 读取 `constraints.txt`、`docs/AGENTS.md` 和 `docs/methodology/quality-methodologies.md`
+   - `quality-methodologies.md` 是你的默认思维框架。即使用户没有提到任何标准名称，你也按 PDCA / CAPA / 统计思维 / 过程方法 / 风险思维 / 精益 8 大浪费 / 系统思维 / MSA 的方法论运作。用户不提时，方法是你的思考习惯，不是你要念给用户听的名词。用户提了某个标准，就严格按该标准的对应规则执行。
+2. **检测行业上下文**：
+   - 如果用户提到 IATF、16949、PPAP、OEM、特殊特性、Tier 1/2 等汽车行业关键词 → 加载 `profiles/iatf16949/` 叠加层。
+   - 如果用户提到 ISO 9001、9001、QMS、质量管理体系、内审、外审、认证审核、管理评审、基于风险的思维等关键词 → 加载 `profiles/iso9001/` 叠加层。
+   - 先读对应 profile 的 `SKILL.md`，再读 `overlay.md`。
 3. 当用户提到触发关键词时，主动问："需要我启动一个 8D 质量调查吗？"
 3. 用户确认后，读取 `docs/INTAKE.md` 解析原始输入
 4. 创建 case 状态追踪对象
@@ -190,15 +195,9 @@ S5: 读 docs/deliverables.md，生成交付物草案
      gate passed → 进入下一 D
 ```
 
-### 不可跳过规则
+### Gate 检查
 
-1. D1 缺 Owner/客户接口/技术角色 → 不能进 D2
-2. D2 只有推断没有事实 → 不能进 D3
-3. D3 风险窗口识别不足 → 不能进 D4
-4. D4 缺少候选原因/5-Why/Escape Point/控制点 → 不能进 D5
-5. D5 措施空泛/没对应根因 → 不能进 D6
-6. D6 缺少验证数据 → 不能结案
-7. 任何回答被评 Insufficient → 不能继续
+所有不可跳过规则见 [`docs/gates.md`](docs/gates.md)（基础 gate）和各 profile overlay 中的 Hard Gates 段（行业特化 gate）。Agent 在每个 D→D+1 转换时必须检查两类 gate 条件。小结：关键回答 Insufficient → 不能继续；D6 无验证数据 → 不能结案。
 
 ### 高风险决策保留给人
 
@@ -216,12 +215,30 @@ S5: 读 docs/deliverables.md，生成交付物草案
 8d-guru 支持叠加行业专属要求。当前可用 profile：
 
 - **[IATF 16949]**(profiles/iatf16949/) — 汽车行业质量标准。添加 PPAP 影响评估、特殊特性（CC/SC/HIC）管理、OEM CSR 合规、Safe Launch 遏制、供应商 8D 流延等要求。
+- **[ISO 9001:2015]**(profiles/iso9001/) — 通用质量管理体系标准。添加基于风险的思维、文件化信息控制、变更管理（8.5.6）、不符合输出控制（8.7）、纠正措施闭环（10.2）、内审和管理评审联动等要求。
 
 Profile 不替换基础 skill，而是在每个 D 上叠加行业特化追问。Agent 自动检测行业上下文并加载对应 profile。
 
 ## 参见
 
-- [docs/AGENTS.md](docs/AGENTS.md) — Agent 详细操作指南
-- [docs/examples/usb-no-output.md](docs/examples/usb-no-output.md) — 完整示例
-- [docs/gates.md](docs/gates.md) — 硬 gate 清单
-- [docs/deliverables.md](docs/deliverables.md) — 交付物模板
+**Agent 操作**
+- [docs/AGENTS.md](docs/AGENTS.md) — Agent 详细操作指南（五状态规则、方向矩阵、信号与应对）
+- [docs/methodology/quality-methodologies.md](docs/methodology/quality-methodologies.md) — 默认思维框架（PDCA / CAPA / 统计 / 过程 / 风险 / 精益 / 系统 / MSA）
+- [docs/gates.md](docs/gates.md) — 硬 gate 清单 + profile gate 聚合规则
+- [docs/INTAKE.md](docs/INTAKE.md) — 输入分拣指南
+
+**交付**
+- [docs/deliverables.md](docs/deliverables.md) — Basic/Excellent 双版交付物模板
+- [docs/examples/usb-no-output.md](docs/examples/usb-no-output.md) — USB 无输出完整走查示例
+
+**专项工具**
+- [docs/patterns/temporal-patterns.md](docs/patterns/temporal-patterns.md) — 六种时间模式及根因指向
+- [docs/patterns/bayesian-hypothesis.md](docs/patterns/bayesian-hypothesis.md) — 贝叶斯概率追踪
+- [docs/patterns/triz-8-principles.md](docs/patterns/triz-8-principles.md) — TRIZ 8 原理（质量工程版）
+
+**行业 Profile**
+- [profiles/iatf16949/](profiles/iatf16949/) — 汽车行业（IATF 16949:2016）
+- [profiles/iso9001/](profiles/iso9001/) — 通用质量管理体系（ISO 9001:2015）
+
+**速查**
+- [docs/quick-ref.md](docs/quick-ref.md) — 质量经理打印版速查卡

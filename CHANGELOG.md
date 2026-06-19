@@ -1,5 +1,31 @@
 # Changelog
 
+## [0.2.1] - 2026-06-20
+
+### Added
+
+- **IATF 16949 profile** (`profiles/iatf16949/`): Automotive quality overlay with 40+ clause references, CC/SC/HIC management, PPAP linkage, OEM timelines, Safe Launch, supplier 8D flow-down, Red Rabbit mandatory, CSR compliance. Includes 5 prompts, 3 references, 1 walkthrough example.
+- **ISO 9001:2015 profile** (`profiles/iso9001/`): General QMS overlay with clause-level enforcement. Includes 5 prompts (risk-thinking, change-control, ncr-control, corrective-action, doc-control), 2 references, 1 walkthrough example. Features 23 Hard Gates, evidence standards, and audit readiness checklist.
+- **Quality Methodologies framework** (`docs/methodology/quality-methodologies.md`, 17KB): Default agent thinking framework covering PDCA, CAPA, statistical thinking (sample size/MSA/hypothesis testing), process approach (SIPOC/Turtle), risk-based thinking, Lean 8 wastes, systems thinking, and MSA fundamentals. Active even without profile loading.
+- **Temporal pattern detection** (`docs/patterns/temporal-patterns.md`): Six defect-rate time patterns (sudden step, gradual drift, intermittent, bathtub, cyclical, random scatter) with root cause pointers and agent追问 per pattern.
+- **Bayesian hypothesis tracking** (`docs/patterns/bayesian-hypothesis.md`): Probability-driven root cause candidate management with update rules and exploration direction decisions based on probability distribution state.
+- **TRIZ 8 principles** (`docs/patterns/triz-8-principles.md`): Eight TRIZ principles condensed for quality engineering with factory-floor examples and concrete追问 per principle.
+- **OEM deadline awareness**: Time limit capture in INTAKE + per-D time remaining assessment + OEM timeline reference in IATF profile.
+- **Quick Reference Card** (`docs/quick-ref.md`, 11KB): Printable desk reference with per-D core追问, banned answers, Excellent benchmarks, TRIZ quick lookup, Truth Chain template, scoring rubric, skip pattern blockers, and profile add-ons.
+- **Hard Gates for both profiles**: ISO 9001 (23 blocking rules) and IATF 16949 (25 blocking rules) with 🔴BLOCK/🟡WARN severity levels, evidence standards, and audit readiness checklists.
+- **Profile gate aggregation rules** in `docs/gates.md`: Agent merges base gates + profile hard gates with AND logic.
+
+### Changed
+
+- SKILL.md: Added ISO 9001 profile declaration, quality-methodologies loading, profile detection logic, gate reference de-duplication.
+- AGENTS.md: Default thinking framework consolidated, now references quality-methodologies.md for full methodology definition.
+- constraints.txt: Updated with quality-methodologies reference, ISO 9001 profile, v0.2.1 mechanisms, corrected loading order.
+- llms.txt: Updated file count (~90) and feature descriptions.
+- README.md: Added ISO 9001 to profile table.
+- quick-ref.md: Added Agent default methodologies section + ISO 9001 add-ons section.
+- IATF 16949 overlay.md: Added Hard Gates (25 rules), evidence standards, and audit readiness checklist (matching ISO 9001 structure).
+- Version numbers synced across all files to v0.2.1.
+
 ## [0.2.0] - 2026-06-20
 
 ### Added

@@ -1,4 +1,4 @@
-# Gate 检查清单 v0.2.0
+# Gate 检查清单 v0.2.1
 
 Agent 必须在进入下一阶段前，逐项确认当前阶段的 gate 条件。任一条件不满足，都必须停止并返回 blocker。
 
@@ -132,3 +132,22 @@ Agent 必须在进入下一阶段前，逐项确认当前阶段的 gate 条件�
 - "D4 根因分析不完整，不能结案。"
 - "D8 结案条件未满足：[具体缺失项]。"
 - "必签角色未完成签署：[角色名]。"
+
+---
+
+## Profile Gate 聚合规则
+
+**当行业 profile 已加载时，Agent 必须在每个 D→D+1 转换时合并两类 gate 条件：**
+
+1. **基础 gate**（本文）：方法论层面的阻断条件（评分不足、探索方向数不达标、5-Why 深度等）
+2. **行业 gate**（profile overlay 的 Hard Gates 段）：条款层面的阻断条件（PPAP 影响评估、特殊特性控制、OEM 时限等）
+
+**聚合方式：**
+- 两类 gate 的逻辑是 AND——两者都通过才能进入下一 D
+- 如果基础 gate 通过但行业 gate BLOCK → 不能推进，阻断信息来自行业 gate
+- 如果加载了多个 profile（如 ISO 9001 + IATF 16949）→ IATF 的更严格条件覆盖 ISO 9001 的同领域条件（IATF 是 ISO 9001 的补充）
+- 在 gate 状态输出中，分别标注 base_gates 和 profile_gates 的通过/阻断状态
+
+**Profile Hard Gates 位置：**
+- ISO 9001:2015 → `profiles/iso9001/overlay.md` → Hard Gates 段
+- IATF 16949 → `profiles/iatf16949/overlay.md` → Hard Gates 段

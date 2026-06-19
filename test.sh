@@ -3,7 +3,7 @@ set -e
 
 cd "$(dirname "$0")"
 
-echo "==> 8d-guru v0.2.0 skill integrity check"
+echo "==> 8d-guru v0.2.1 skill integrity check"
 
 errors=0
 TOTAL_FILES=0
@@ -63,10 +63,11 @@ check_file "docs/gates.md"
 check_file "docs/deliverables.md"
 
 echo ""
-echo "Methodology (D0-D8) with size check (≥ 2KB)..."
+echo "Methodology (D0-D8 + quality-methodologies) with size check (≥ 2KB)..."
 for d in d0 d1 d2 d3 d4 d5 d6 d7 d8; do
     check_min_size "docs/methodology/${d}.md" 2048
 done
+check_min_size "docs/methodology/quality-methodologies.md" 5000
 
 echo ""
 echo "Prompts with size check (≥ 2000 bytes)..."
@@ -154,9 +155,27 @@ else
 fi
 
 echo ""
+echo "Profile: ISO 9001:2015..."
+if [ -d "profiles/iso9001" ]; then
+    check_file "profiles/iso9001/SKILL.md"
+    check_frontmatter "profiles/iso9001/SKILL.md"
+    check_file "profiles/iso9001/README.md"
+    check_file "profiles/iso9001/overlay.md"
+    for p in risk-thinking change-control ncr-control corrective-action doc-control; do
+        check_min_size "profiles/iso9001/prompts/${p}.md" 2000
+    done
+    for r in clauses risk-based; do
+        check_file "profiles/iso9001/references/${r}.md"
+    done
+    check_file "profiles/iso9001/examples/iso-8d-walkthrough.md"
+else
+    echo "  ℹ️  profiles/iso9001/ not found (optional)"
+fi
+
+echo ""
 echo "Total files checked: $TOTAL_FILES"
 if [ "$errors" -eq 0 ]; then
-    echo "==> ✅ All checks passed. 8d-guru v0.2.0 is ready."
+    echo "==> ✅ All checks passed. 8d-guru v0.2.1 is ready."
 else
     echo "==> ❌ $errors check(s) failed."
     exit 1

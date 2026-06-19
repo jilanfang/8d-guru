@@ -7,6 +7,7 @@ description: >
   Special Characteristics (CC/SC/HIC) management, OEM CSR compliance,
   Safe Launch containment, Reverse PFMEA, Red Rabbit verification,
   Supplier 8D flow-down, and timed automotive escalation protocols.
+  Contains Hard Gates, evidence standards, and audit readiness checks.
   Load this profile ON TOP of 8d-guru base skill.
 parent: 8d-guru
 profile: iatf16949
@@ -33,6 +34,10 @@ triggers:
   - GM CSR
   - BMW CSR
   - Ford CSR
+  - D/TLD
+  - APQP
 metadata:
   industry: automotive
   standards: [IATF 16949:2016, AIAG CQI-20, VDA 8]
+  has_hard_gates: true
+  has_audit_readiness: true
