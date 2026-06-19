@@ -4,36 +4,30 @@
 
 ## What is this?
 
-`8d-guru` is a pure-markdown Layer 1 skill that coaches an AI agent through a structured 8D quality investigation.
+`8d-guru` is a pure-markdown Layer 1 skill that coaches AI agents through structured 8D quality investigations.
 
-It is stateless. It has no Python, no CLI, no storage, no channels. It provides:
+Unlike template-based 8D tools that accept whatever you type, 8d-guru actively challenges your answers, pushes for first-principles depth, and scores every key response on an industry-standard Insufficient/Basic/Excellent scale.
 
-- D0-D8 stage methodology
-- Hard gate checklists to block pseudo-progress
-- 5-Why occurrence-cause analysis
-- Escape Point outflow-cause analysis
-- Control point model
-- Stage-by-stage prompt files
-- Role-ready draft deliverables
+It is stateless. No Python, no CLI, no storage, no channels. Just 56 markdown files with high methodology density.
+
+## Key differentiators
+
+- **5-state exploration cycle per D** (S1 divergent → S2 first-principles → S3 falsification → S4 scoring → S5 deliverable) — not linear Q&A
+- **Industry-standard answer scoring** with custom rubrics per question point
+- **Falsification challenges** built into every prompt — actively tries to disprove your conclusions
+- **First-principles anchors** at key nodes: physical mechanism, design assumptions, control loops, human factors, organizational layer
+- **Dual root cause** (TRC + MRC 4-elements + Escape Point) per ASQ/MAHLE/BSH standards
+- **Poka-Yoke hierarchy** enforcement (elimination > detection > mitigation)
+- **Statistical evidence required** before closure (Cpk≥1.33, Red Rabbit, confidence intervals)
 
 ## How to use it
 
-Mount this repository as a skill and read `SKILL.md`. Then follow the workflow:
-
-1. `docs/INTAKE.md` — parse raw input
-2. `docs/methodology/d*.md` — understand each stage
-3. `docs/prompts/d*-q*.md` — guide the user through each question point
-4. `docs/gates.md` — check before advancing
-5. `docs/deliverables.md` — produce draft outputs
+Mount this repository as a skill in any agent runtime (Claude Code, Codex, OpenClaw). The agent reads `SKILL.md` and follows the 5-state cycle through D0 to D8.
 
 ## I/O
 
-Input: user's natural-language quality complaint or question.
-Output: structured answers per question point, gate status, next actions, and draft deliverables.
-
-## License
-
-MIT
+Input: user's natural-language quality complaint.
+Output: scored structured answers per question point, gate status with blockers, role-ready draft deliverables (Basic + Excellent templates).
 
 ## Source
 
