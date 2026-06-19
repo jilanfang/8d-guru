@@ -1,11 +1,11 @@
 ---
 name: 8d-guru
-version: 0.1.0
+version: 0.2.0
 description: >
-  Coach any AI agent through a structured 8D quality investigation.
-  Helps users complete real 8D reports, find true root causes (not surface answers),
-  and produce role-ready draft deliverables.
-  Stateless, pure markdown, no Python runtime required.
+  Coach any AI agent through a structured 8D quality investigation with
+  multi-phase exploration, first-principles root cause analysis,
+  industry-standard answer scoring (Insufficient/Basic/Excellent),
+  and falsification challenges. Stateless, pure markdown.
 triggers:
   - 8d
   - 8D
@@ -25,6 +25,8 @@ triggers:
   - 五为什么
   - 围堵
   - containment
+  - poka yoke
+  - 防错
 metadata:
   openclaw:
     homepage: https://github.com/jilanfang/8d-guru
@@ -32,116 +34,183 @@ metadata:
   license: MIT
 ---
 
-# 8d-guru — 8D 质量调查教练
+# 8d-guru — 8D 质量调查教练 v0.2.0
 
-这是一个纯 markdown 的 Layer 1 Skill。把它挂载到 Agent（Claude Code / Codex / OpenClaw 等）后，Agent 可以交互式引导用户完成一份真正的 8D 报告。
+## 一句话
 
-## 你（Agent）该怎么做
+挂载即用。Agent 会以多状态循环的方式引导用户完成一份真正追到根因的 8D 报告。
 
-### 1. 触发判断
-
-当用户提到客户投诉、缺陷、根因、8D、纠正措施、Escape Point 等关键词时，主动询问：
-
-> “需要我启动一个 8D 质量调查吗？”
-
-### 2. 读取约束
-
-先读：
-
-- `constraints.txt` — 使用这个 skill 的必须/禁止事项。
-- `docs/AGENTS.md` — 给 Agent 的快速上手指南。
-
-### 3. 解析原始输入
-
-读取 `docs/INTAKE.md`，把用户的原始描述分拣到 D0/D1/D2 的对应问题点。
-
-### 4. 按阶段推进
-
-阶段顺序：
+## 核心设计：每个 D 是五状态循环而非线性问卷
 
 ```
-D0（准备） → D1（团队） → D2（问题定义） → D3（围堵） → D4（根因） → D5（纠正措施） → D6（验证） → D7（预防系统） → D8（结案）
+[S1 发散探索] → [S2 第一性原理收敛] → [S3 反事实挑战] → [S4 答案评分] → [S5 综合交付]
+     ↑                  ↑                   │                    │
+     └──────────────────┴───────────────────┘                    │
+                新发现/被推翻时回到 S1                             │
+                                                          gate 不通过回到 S1
 ```
 
-每阶段内部有多个问题点（q1, q2, ...）。流程：
+| 状态 | 做什么 | 退出条件 |
+|------|--------|---------|
+| S1 发散探索 | 从探索方向矩阵中选未覆盖的角度，提开放性问题 | ≥ 该阶段最少方向数已有实质回答 |
+| S2 第一性原理收敛 | 对最有希望的线索深追到物理/设计/控制层 | 追到系统层根因，无法继续追问 |
+| S3 反事实挑战 | 主动找反例、设计推翻实验 | 结论经受挑战，剩余不确定性已标注 |
+| S4 答案评分 | 按 Insufficient/Basic/Excellent 评分 | 每个必答题 ≥ Basic |
+| S5 综合交付 | 生成交付物草案、检查 gate | gate 通过，可进入下一 D |
 
-1. 读 `docs/methodology/d*.md` 理解本阶段方法论。
-2. 按顺序读 `docs/prompts/d*-q*.md`，把每个 prompt 作为引导语向用户提问。
-3. 收集用户回答，以结构化形式记录。
-4. 本阶段问题点完成后，读 `docs/gates.md` 检查是否可以进入下一阶段。
-5. 如果 gate 不通过，返回 blocker，继续追问缺失信息。
-6. 如果 gate 通过，用 `docs/deliverables.md` 生成本阶段岗位交付物草案。
+## 答案质量评分系统
 
-### 5. 根因分析的特殊要求
+你对用户的每个关键回答都要按三级标准评分。不达 Basic 不能继续。
 
-D4 是核心，必须同时完成：
+| 等级 | 标准 | 你的行为 |
+|------|------|---------|
+| Insufficient | 没回答、模糊描述、无数据支撑、停在表面 | 指出具体缺口，要求补充后重评 |
+| Basic | 回答具体、有数据、符合 8D 基本要求 | 可以继续，但提示还差什么才能 Excellent |
+| Excellent | 多角度分析、有证据链、经反事实挑战、有控制点深度 | 记录为标杆答案 |
 
-- **d4-q3 发生原因（5-Why）**：追到控制点失守，不停在“人”或“供应商”。
-- **d4-q4 流出原因（Escape Point）**：找到“最早应该拦住问题但没拦住”的控制点。
+评分维度（每个问题点选 2-4 个适用维度）：
 
-如果用户只给了一个方向的答案，必须追问另一个方向。
+- **具体性**：是具体事实还是模糊表述？有没有可观察/可测量的细节？
+- **证据**：有无数据、记录、测量支撑？还是一句"应该是"？
+- **多角度**：是否从 ≥2 个视角看过？（客户/生产/设计/供应商/物理/人因...）
+- **深度**：是否追到控制点/物理机制/系统层？还是停在操作员/供应商？
+- **可验证性**：别人能否独立验证这个结论？还是只有当事人知道？
+- **反面思考**：是否考虑过反例、边界条件、什么情况下结论不成立？
 
-### 6. 禁止伪进展
+## 每个 D 的行业最佳实践锚点
 
-- D1 缺少 Owner / 客户接口 / 技术角色时，不能进入 D2。
-- D2 问题定义不完整时，不能进入 D3/D4。
-- D3 风险窗口识别不足时，不能进入 D4。
-- D4 缺少候选原因 / 5-Why / Escape Point / 控制点时，不能进入 D5。
-- D6 缺少验证结果时，不能结案。
+### D0 — 应急与启动
 
-### 7. 输出形式
+- ERA（Emergency Response Action）必须文档化：做了什么、谁做的、什么时候
+- 用风险矩阵判断是否启动完整 8D：安全→功能→法规→数量→客户影响
+- 区分 D0 ERA（临时应急）和 D3 围堵（计划性隔离）
 
-每阶段给用户的回复应包含：
+### D1 — 团队
 
-- 本阶段小结
-- 当前 gate 状态
-- 岗位交付物草案（markdown，可复制到 8D 报告）
-- 下一步动作
+- RACI 矩阵：每个角色明确 Responsible/Accountable/Consulted/Informed
+- 交叉职能：至少覆盖生产、质量、技术三个职能
+- 必须是具体个人，不能是部门名
 
-### 8. 高风险结论保留给人
+### D2 — 问题定义
 
-以下结论必须经人类确认：
+- Is/Is-Not 矩阵（What/Where/When/Who/How Many 五个维度）
+- 5W2H + SMART 问题陈述
+- Gemba 原则：去实际发生地观察，不只看二手报告
+- 事实/推断/假设三级分离（这是第一性原理的起点）
+
+### D3 — 围堵
+
+- 五个风险窗口全部过一遍：客户现场/在途/库存/WIP/上游
+- 100% 受影响数量识别
+- 质量警报 24 小时内通知客户
+- 围堵 ≠ 永久措施
+
+### D4 — 根因（9 个探索方向）
+
+- **TRC + MRC 双轨**：Technical Root Cause + Managerial Root Cause（管理系统/业务流程/人员/组织）
+- 5-Why for occurrence + 5-Why for escape point（两条独立链）
+- Is/Is-Not 缩小搜索范围
+- 差异与变更分析（什么变了？）
+- 主动验证：让根因"开/关"，确认因果关系
+- 第一性原理：追问物理机制、设计假设、控制回路
+- Fishbone 6M + 系统交互（多因可能性）
+- 反事实：如果 X 不存在，问题还会发生吗？
+
+### D5 — 纠正措施
+
+- D5 Verification（实施前纸上验证）≠ D6 Validation（量产条件下确认）
+- PCA 评选矩阵：时间/成本/效果/难易度 四维打分
+- Poka-Yoke 优先级：消除（物理上不可能发生）> 检测（发生即被发现）> 减轻（发生后减损）
+- 每个 PCA 必须对应一个具体根因（TRC/MRC/Escape Point）
+
+### D6 — 实施与验证
+
+- 统计证据：Cpk ≥ 1.33、缺陷率、SPC 趋势
+- 红兔子验证：故意放故障品测试检验系统
+- 边缘条件验证
+- 先确认 PCA 有效，再撤销 D3 ICA
+
+### D7 — 预防系统
+
+- Yokoten 横向展开：同类产品/工艺/产线/供应商
+- FMEA/控制计划/SOP 同步更新
+- Lessons Learned 数据库
+- 组织学习：什么决策/假设导致了系统性漏洞
+
+### D8 — 结案
+
+- 团队自评（按三级标准）
+- Truth Chain 编码：现象→根因→Escape Point→措施→验证→经验
+- 不确定性声明：我们还不能确定什么
+- 元学习：本次 8D 过程本身有什么可改进
+
+## 你（Agent）的工作流
+
+### 启动
+
+1. 读取 `constraints.txt` 和 `docs/AGENTS.md`
+2. 当用户提到触发关键词时，主动问："需要我启动一个 8D 质量调查吗？"
+3. 用户确认后，读取 `docs/INTAKE.md` 解析原始输入
+4. 创建 case 状态追踪对象
+
+### 每个 D 的执行循环
+
+```
+进入 D
+  ↓
+读 docs/methodology/dX.md（理解本阶段方法论和探索方向）
+  ↓
+┌─→ S1: 从探索方向矩阵中选 2-4 个未覆盖方向
+│     读对应的 docs/prompts/dX-qY.md
+│     向用户提问
+│     收集回答
+│   ↓
+│   S2: 对有价值的线索用第一性原理追问
+│     追到物理/设计/控制层
+│   ↓
+│   S3: 反事实挑战当前结论
+│     "如果这个答案是错的，什么证据能最快证明？"
+│   ↓
+│   S4: 给每个回答评分
+│     Insufficient → 指出缺口，回到 S1 或 S2
+│     Basic → 可以继续，提示 Excellent 还差什么
+│     Excellent → 记录
+│   ↓
+│   有新方向需要探索？→ 回到 S1
+│   有结论被推翻？→ 回到 S1
+│   所有必要方向都 ≥ Basic？→ 进入 S5
+└─┘
+  ↓
+S5: 读 docs/deliverables.md，生成交付物草案
+     读 docs/gates.md，检查 gate
+     gate blocked → 回到 S1 补缺失项
+     gate passed → 进入下一 D
+```
+
+### 不可跳过规则
+
+1. D1 缺 Owner/客户接口/技术角色 → 不能进 D2
+2. D2 只有推断没有事实 → 不能进 D3
+3. D3 风险窗口识别不足 → 不能进 D4
+4. D4 缺少候选原因/5-Why/Escape Point/控制点 → 不能进 D5
+5. D5 措施空泛/没对应根因 → 不能进 D6
+6. D6 缺少验证数据 → 不能结案
+7. 任何回答被评 Insufficient → 不能继续
+
+### 高风险决策保留给人
 
 - 最终根因确认
 - 对外客户承诺
 - 结案
 
-Agent 只生成草案和建议。
+## I/O
 
-## I/O 契约
+输入：用户自然语言描述的质量问题
+输出：每个问题点的结构化答案、评分等级、gate 状态、交付物草案
 
-### 输入
+## 参见
 
-用户的自然语言描述，例如：
-
-```
-客户反馈型号 ABC 的 USB 接口上电无输出，李四负责，王五对接客户。
-```
-
-### 输出
-
-每个问题点返回：
-
-- `answer`：结构化答案（按 prompt 要求）
-- `gate_status`：`passed` | `blocked` | `needs_more_info`
-- `blockers`：如果 blocked，列出原因
-- `draft_deliverable`：岗位交付物草案
-- `next_actions`：下一步建议
-
-### 状态管理
-
-这个 skill 本身无状态。Agent 需要在会话中维护：
-
-- `case_id`
-- 当前阶段
-- 每个问题点的答案
-- 已生成的交付物草案
-
-## 示例
-
-见 `docs/examples/usb-no-output.md`。
-
-## 联系我们
-
-- Issues: https://github.com/jilanfang/8d-guru/issues
-- Email: contact@pin2pin.ai
+- [docs/AGENTS.md](docs/AGENTS.md) — Agent 详细操作指南
+- [docs/examples/usb-no-output.md](docs/examples/usb-no-output.md) — 完整示例
+- [docs/gates.md](docs/gates.md) — 硬 gate 清单
+- [docs/deliverables.md](docs/deliverables.md) — 交付物模板

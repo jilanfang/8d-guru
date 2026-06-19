@@ -3,16 +3,33 @@ set -e
 
 cd "$(dirname "$0")"
 
-echo "==> 8d-guru skill integrity check"
+echo "==> 8d-guru v0.2.0 skill integrity check"
 
 errors=0
+TOTAL_FILES=0
 
 check_file() {
+    TOTAL_FILES=$((TOTAL_FILES + 1))
     if [ -f "$1" ]; then
         echo "  ✅ $1"
     else
         echo "  ❌ MISSING: $1"
         errors=$((errors + 1))
+    fi
+}
+
+check_min_size() {
+    local file="$1"
+    local min_bytes="$2"
+    if [ -f "$file" ]; then
+        local size
+        size=$(wc -c < "$file" | tr -d ' ')
+        if [ "$size" -ge "$min_bytes" ]; then
+            echo "  ✅ $file (${size}B ≥ ${min_bytes}B)"
+        else
+            echo "  ❌ $file: ${size}B < ${min_bytes}B minimum"
+            errors=$((errors + 1))
+        fi
     fi
 }
 
@@ -46,14 +63,14 @@ check_file "docs/gates.md"
 check_file "docs/deliverables.md"
 
 echo ""
-echo "Methodology (D0-D8)..."
+echo "Methodology (D0-D8) with size check (≥ 2KB)..."
 for d in d0 d1 d2 d3 d4 d5 d6 d7 d8; do
-    check_file "docs/methodology/${d}.md"
+    check_min_size "docs/methodology/${d}.md" 2048
 done
 
 echo ""
-echo "Prompts..."
-check_file "docs/prompts/intake.md"
+echo "Prompts with size check (≥ 2000 bytes)..."
+check_min_size "docs/prompts/intake.md" 2000
 
 for d in d0 d1 d2 d3 d4 d5 d6 d7 d8; do
     case $d in
@@ -68,16 +85,16 @@ for d in d0 d1 d2 d3 d4 d5 d6 d7 d8; do
         d8) count=3 ;;
     esac
     for i in $(seq 1 $count); do
-        check_file "docs/prompts/${d}-q${i}.md"
+        check_min_size "docs/prompts/${d}-q${i}.md" 2000
     done
 done
 
 echo ""
 echo "Example..."
-check_file "docs/examples/usb-no-output.md"
+check_min_size "docs/examples/usb-no-output.md" 3000
 
 echo ""
-# Verify no .py files, no pyproject.toml
+# No-python check
 echo "No-python check..."
 py_files=$(find . -name "*.py" -not -path "./.git/*" 2>/dev/null | wc -l | tr -d ' ')
 if [ "$py_files" -eq 0 ]; then
@@ -89,15 +106,30 @@ else
 fi
 
 if [ -f "pyproject.toml" ]; then
-    echo "  ❌ pyproject.toml found (should not exist in a pure-markdown skill)"
+    echo "  ❌ pyproject.toml found"
     errors=$((errors + 1))
 else
     echo "  ✅ No pyproject.toml"
 fi
 
+# S1-S5 structure check (spot-check key prompts)
 echo ""
+echo "S1-S5 structure spot-check..."
+for prompt in docs/prompts/d4-q3.md docs/prompts/d2-q6.md docs/prompts/d5-q3.md docs/prompts/d6-q4.md; do
+    if [ -f "$prompt" ]; then
+        if grep -q "S1.*发散探索" "$prompt" && grep -q "S2.*第一性原理" "$prompt" && grep -q "S3.*反事实" "$prompt" && grep -q "S4.*评分" "$prompt" && grep -q "S5.*输出格式" "$prompt"; then
+            echo "  ✅ $prompt (S1-S5 structure verified)"
+        else
+            echo "  ❌ $prompt: missing required S1-S5 sections"
+            errors=$((errors + 1))
+        fi
+    fi
+done
+
+echo ""
+echo "Total files checked: $TOTAL_FILES"
 if [ "$errors" -eq 0 ]; then
-    echo "==> ✅ All checks passed. 8d-guru is ready."
+    echo "==> ✅ All checks passed. 8d-guru v0.2.0 is ready."
 else
     echo "==> ❌ $errors check(s) failed."
     exit 1

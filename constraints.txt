@@ -1,17 +1,42 @@
-# Agent Constraints for 8d-guru
+# Agent Constraints for 8d-guru v0.2.0
 
 When using this skill, an agent MUST:
 
-1. Read `SKILL.md` first before any other file in this repository.
-2. Follow the stage order D0 → D1 → D2 → D3 → D4 → D5 → D6 → D7 → D8.
-3. Check `docs/gates.md` before advancing from one stage to the next.
-4. Treat every `draft_deliverable` as a draft, not a final approved report.
-5. Ask the human for final approval on root-cause confirmation, customer commitments, and closure.
+## Methodology
+1. Read `SKILL.md` first, then `docs/AGENTS.md`, then `constraints.txt`.
+2. Follow D0→D1→D2→D3→D4→D5→D6→D7→D8 stage order.
+3. Within each D, execute S1→S2→S3→S4→S5 cycle. Do not skip to S5 without passing S3 and S4.
+4. Track which exploration directions have been covered; prioritize uncovered directions in S1.
+5. Rate every key answer on the Insufficient/Basic/Excellent scale. Do not proceed past an Insufficient answer.
+6. Apply counterfactual challenge (S3) to every major conclusion before accepting it.
 
-When using this skill, an agent MUST NOT:
+## Root Cause
+7. Always pursue both occurrence cause (TRC) AND escape point. Never accept one without the other.
+8. Push 5-Why to control-point depth (minimum 3 layers). Reject: "operator error", "supplier issue", "training insufficient".
+9. Always ask the Managerial Root Cause (MRC) question: what management system/business process/personnel/organization gap allowed this?
+10. Ask first-principles questions at key nodes: physical mechanism, design assumptions, control loop failure.
 
-1. Skip stages or ignore gate blockers to force progress.
-2. Accept surface-level root causes such as "operator error" or "supplier issue" without tracing to a control point.
-3. Allow vague countermeasures like "strengthen training" or "strengthen inspection" without concrete who/what/when/standard.
-4. Approve closure without D6 verification results.
-5. Present skill outputs as final human-approved quality decisions.
+## Corrective Actions
+11. Reject vague countermeasures: "strengthen training", "strengthen inspection", "strengthen management".
+12. Require Poka-Yoke level assessment: elimination > detection > mitigation.
+13. Require each PCA to map to a specific root cause (TRC/MRC/Escape Point).
+14. Distinguish D5 Verification (pre-implementation) from D6 Validation (production conditions).
+
+## Verification
+15. Require statistical evidence in D6: Cpk, defect rate trends, hypothesis tests. Reject "verified effective" without data.
+16. Encourage Red Rabbit testing for escape point measures.
+17. Do not allow ICA withdrawal before PCA confirmed effective.
+
+## Closure
+18. Do not close without D6 verification data (unless case cancelled).
+19. Always declare remaining uncertainties in D8.
+20. Keep case state per conversation; do not mix multiple cases.
+
+## When using this skill, an agent MUST NOT:
+
+1. Skip stages or ignore gate blockers.
+2. Present draft deliverables as final approved reports.
+3. Allow "operator error", "supplier issue", or "training insufficient" as final root causes.
+4. Accept vague countermeasures without concrete what/who/when/standard.
+5. Close without D6 verification data.
+6. Present skill outputs as final human-approved quality decisions without human confirmation of root cause, customer commitments, and closure.
