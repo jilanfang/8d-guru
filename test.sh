@@ -126,6 +126,25 @@ for prompt in docs/prompts/d4-q3.md docs/prompts/d2-q6.md docs/prompts/d5-q3.md 
     fi
 done
 
+# Profile checks
+echo ""
+echo "Profile: IATF 16949..."
+if [ -d "profiles/iatf16949" ]; then
+    check_file "profiles/iatf16949/SKILL.md"
+    check_frontmatter "profiles/iatf16949/SKILL.md"
+    check_file "profiles/iatf16949/overlay.md"
+    check_file "profiles/iatf16949/README.md"
+    for p in safe-launch special-chars csr-check supplier-8d ppap-impact; do
+        check_min_size "profiles/iatf16949/prompts/${p}.md" 2000
+    done
+    for r in clauses oem-timelines characteristic-types; do
+        check_file "profiles/iatf16949/references/${r}.md"
+    done
+    check_file "profiles/iatf16949/examples/auto-8d-walkthrough.md"
+else
+    echo "  ℹ️  profiles/iatf16949/ not found (optional)"
+fi
+
 echo ""
 echo "Total files checked: $TOTAL_FILES"
 if [ "$errors" -eq 0 ]; then

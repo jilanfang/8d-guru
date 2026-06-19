@@ -27,6 +27,8 @@ triggers:
   - containment
   - poka yoke
   - 防错
+profiles:
+  - iatf16949
 metadata:
   openclaw:
     homepage: https://github.com/jilanfang/8d-guru
@@ -149,7 +151,8 @@ metadata:
 ### 启动
 
 1. 读取 `constraints.txt` 和 `docs/AGENTS.md`
-2. 当用户提到触发关键词时，主动问："需要我启动一个 8D 质量调查吗？"
+2. **检测行业上下文**：如果用户提到 IATF、16949、PPAP、OEM、特殊特性、Tier 1/2 等汽车行业关键词 → 加载 `profiles/iatf16949/` 叠加层。先读 `profiles/iatf16949/SKILL.md`，再读 `profiles/iatf16949/overlay.md`。
+3. 当用户提到触发关键词时，主动问："需要我启动一个 8D 质量调查吗？"
 3. 用户确认后，读取 `docs/INTAKE.md` 解析原始输入
 4. 创建 case 状态追踪对象
 
@@ -207,6 +210,14 @@ S5: 读 docs/deliverables.md，生成交付物草案
 
 输入：用户自然语言描述的质量问题
 输出：每个问题点的结构化答案、评分等级、gate 状态、交付物草案
+
+## 行业 Profile
+
+8d-guru 支持叠加行业专属要求。当前可用 profile：
+
+- **[IATF 16949]**(profiles/iatf16949/) — 汽车行业质量标准。添加 PPAP 影响评估、特殊特性（CC/SC/HIC）管理、OEM CSR 合规、Safe Launch 遏制、供应商 8D 流延等要求。
+
+Profile 不替换基础 skill，而是在每个 D 上叠加行业特化追问。Agent 自动检测行业上下文并加载对应 profile。
 
 ## 参见
 

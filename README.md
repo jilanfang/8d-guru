@@ -142,6 +142,16 @@ Agent: [S4 - 评分]
 
 8D methodology · Ford Motor Company · ASQ · IATF 16949 · AIAG CQI-20 · VDA 8 · 5-Why · Escape Point · Poka-Yoke · Yokoten
 
+## 行业 Profile
+
+8d-guru 支持行业特化叠加。挂载后 Agent 自动检测行业上下文并追加专属要求。
+
+| Profile | 适用场景 | 核心差异 |
+|---------|---------|---------|
+| **[IATF 16949](profiles/iatf16949/)** | 汽车 Tier-1/2 供应商，OEM 投诉 | PPAP 影响评估、CC/SC 特殊特性、OEM CSR 时效、Safe Launch、供应商 8D 流延 |
+
+Profile 架构意味着：基础 skill 保持通用性，行业要求以叠加层形式注入。医疗（ISO 13485）、航空航天（AS13100）等行业 profile 计划中。
+
 ## License
 
 [MIT](LICENSE)
