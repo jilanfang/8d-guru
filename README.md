@@ -142,6 +142,10 @@ Agent: [S4 - 评分]
 
 8D methodology · Ford Motor Company · ASQ · IATF 16949 · AIAG CQI-20 · VDA 8 · 5-Why · Escape Point · Poka-Yoke · Yokoten
 
+### 质量经理速查卡
+
+打印贴在桌上：[`docs/quick-ref.md`](docs/quick-ref.md) — 每个 D 的 3 个核心追问、3 个禁止答案、Excellent 标杆。不用读 75 个文件也能知道 Agent 在帮你追问什么。
+
 ## 行业 Profile
 
 8d-guru 支持行业特化叠加。挂载后 Agent 自动检测行业上下文并追加专属要求。

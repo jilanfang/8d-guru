@@ -133,6 +133,8 @@ check_min_size "docs/patterns/temporal-patterns.md" 3000
 check_min_size "docs/patterns/bayesian-hypothesis.md" 3000
 check_min_size "docs/patterns/triz-8-principles.md" 3000
 
+check_min_size "docs/quick-ref.md" 3000
+
 echo ""
 echo "Profile: IATF 16949..."
 if [ -d "profiles/iatf16949" ]; then
